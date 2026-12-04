@@ -12,29 +12,34 @@ import matplotlib.pyplot as plt
 
 # DATA SPLITTING AND STANDARDISATION
 
-def prepare_data(X, y, seed=42):
+def prepare_data(X, y, seed=42, stratify=False):
     """Split data into 70% training, 15% validation and 15% testing."""
 
-    # Separate training data from the remaining 30%
+    # Separate training data
     X_train, X_temp, y_train, y_temp = train_test_split(
-        X, y, test_size=0.30, random_state=seed
+        X, y,
+        test_size=0.30,
+        random_state=seed,
+        stratify=y if stratify else None
     )
 
-    # Split remaining data into validation and test sets
+    # Split validation and test data
     X_val, X_test, y_val, y_test = train_test_split(
-        X_temp, y_temp, test_size=0.50, random_state=seed
+        X_temp, y_temp,
+        test_size=0.50,
+        random_state=seed,
+        stratify=y_temp if stratify else None
     )
 
-    # Fit the scaler on training data only to prevent data leakage
+    # Fit scaler on training data only
     scaler = StandardScaler()
     X_train = scaler.fit_transform(X_train)
 
-    # Apply the same scaling to validation and test data
+    # Scale validation and test data
     X_val = scaler.transform(X_val)
     X_test = scaler.transform(X_test)
 
     return X_train, X_val, X_test, y_train, y_val, y_test, scaler
-
 
 # TRAINING AND VALIDATION LOSS VISUALISATION
 

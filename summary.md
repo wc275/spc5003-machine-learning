@@ -58,3 +58,103 @@ Linear regression was suitable for this dataset because the relationship between
 However, real-world vehicle prices are influenced by additional factors such as manufacturer, model, condition, service history and market demand. These relationships may also be nonlinear.
 
 Future improvements could include additional input features, real-world vehicle data and comparisons with more complex regression models.
+
+
+
+---
+
+## Model 2 – Logistic Regression: MOT Failure Prediction
+
+### Dataset
+
+For my second model, I decided to predict whether a vehicle would pass or fail its MOT. I chose this because I wanted to continue with the car theme from my Linear Regression model.
+
+I generated 1,000 synthetic vehicles using four features:
+
+- Vehicle age (years)
+- Mileage (miles)
+- Months since last service
+- Tyre tread depth (mm)
+
+The target variable is either 0 for a pass or 1 for a fail. Out of the 1,000 vehicles, 800 passed and 200 failed.
+
+I split the dataset into 700 training samples, 150 validation samples and 150 testing samples. I used stratified splitting to make sure each dataset had the same failure rate of 20%.
+
+I also standardised the features as they have very different scales. The scaler was fitted on the training data only to prevent data leakage.
+
+### Model and Training
+
+I built the Logistic Regression model from scratch using NumPy. I used the sigmoid function to convert the weighted sum of the features into a probability between 0 and 1.
+
+I used binary cross-entropy as my cost function because this is a binary classification problem. Gradient descent was then used to update the weights and bias over 1,000 epochs with a learning rate of 0.1.
+
+I used a classification threshold of 0.5 to decide whether the predicted outcome was a pass or fail.
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Initial training loss | 0.693147 |
+| Final training loss | 0.364316 |
+| Final validation loss | 0.359483 |
+| Test loss | 0.329173 |
+| Baseline accuracy | 80.00% |
+| Test accuracy | 84.00% |
+| Precision | 65.00% |
+| Recall | 43.33% |
+| F1-score | 0.5200 |
+| ROC-AUC | 0.8806 |
+
+### Convergence
+
+The training loss started at 0.693147 and decreased to 0.364316, which is a reduction of around 47.44%.
+
+Looking at the graph, most of the improvement happened within the first 200 epochs. After this, both losses continued to decrease but at a much slower rate until they eventually started to flatten.
+
+The training and validation curves stayed close to each other throughout training. This suggests that the model was learning well without any obvious signs of overfitting.
+
+![Training and validation loss](Results/logistic_loss_curve.png)
+
+### Model Evaluation
+
+My model achieved a test accuracy of 84%, which is higher than the baseline accuracy of 80%. However, because most vehicles in my dataset passed their MOT, accuracy alone does not give a full picture of how well the model performed.
+
+The confusion matrix shows the following results:
+
+- True negatives: 113
+- False positives: 7
+- False negatives: 17
+- True positives: 13
+
+![Test confusion matrix](Results/logistic_confusion_matrix.png)
+
+Although the overall accuracy was fairly good, the model only correctly identified 13 out of the 30 vehicles that failed their MOT. This resulted in a recall of 43.33%, which I think is the main weakness of my model.
+
+On the other hand, the ROC-AUC score of 0.8806 shows that the model was reasonably good at distinguishing between vehicles that passed and failed.
+
+The model also learned the following weights for the standardised features:
+
+| Feature | Weight |
+|---|---:|
+| Vehicle age | 0.8904 |
+| Mileage | 0.8175 |
+| Months since service | 0.5806 |
+| Tyre tread depth | -1.0496 |
+
+These results were what I expected. Older vehicles, vehicles with higher mileage and vehicles that had not been serviced recently were more likely to fail according to the model.
+
+Tyre tread depth had a negative weight, meaning that vehicles with more tyre tread were less likely to fail. This matches how I originally generated the synthetic data.
+
+### Suitability and Limitations
+
+I think Logistic Regression was a suitable choice for this task because there are only two possible outcomes.
+
+One improvement I would make is to experiment with a lower classification threshold using the validation dataset. This could help the model identify more MOT failures, although it may also increase the number of false positives.
+
+Another improvement would be to experiment with class weighting to account for the difference between the number of passes and failures.
+
+Logistic Regression is also limited by its assumption that the features have a linear relationship with the log-odds of failure.
+
+In a real MOT test, there would be many other factors to consider, such as the condition of the brakes, suspension and lights.
+
+Overall, I am satisfied that the model has successfully learned from the synthetic data and converged during training. However, I would need real vehicle data and further testing before being able to use this model for actual MOT predictions.
