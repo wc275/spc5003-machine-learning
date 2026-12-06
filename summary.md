@@ -251,3 +251,88 @@ I would also like to compare the MLP against a simpler logistic regression model
 Finally, the dataset was synthetically generated, meaning that the results do not necessarily represent real vehicle behaviour. Real vehicle diagnostic data would be required before the model could be considered for practical use.
 
 Overall, I am satisfied with the model's performance and particularly with how I was able to identify and address overfitting during training.
+
+## Model 4 – Convolutional Neural Network: Tyre Tread Defect Classification
+
+### Dataset
+
+For my final model, I decided to continue with the car theme by creating a CNN that can classify tyre tread images as either normal or defective. Unlike my previous models, this model uses images rather than individual numerical features.
+
+I generated 2,000 synthetic grayscale images, each with a resolution of 32 × 32 pixels. Half of the images represented normal tyres and the other half represented defective tyres.
+
+To introduce variation into the dataset, I randomised the brightness, groove spacing and groove width, as well as adding Gaussian noise. For the defective tyres, I generated irregular cracks with different positions and lengths.
+
+The dataset was split into 1,400 training images, 300 validation images and 300 testing images. I used stratified splitting to maintain an equal class distribution across all three sets.
+
+The pixel values were already between 0 and 1, so standardisation was not required. I converted the images into PyTorch tensors and added a channel dimension to make them suitable for the CNN.
+
+![Synthetic tyre tread examples](Results/cnn_data_exploration.png)
+
+### Model and Training
+
+I built the CNN using PyTorch with two convolutional layers containing 16 and 32 filters. Both convolutional layers were followed by ReLU activation functions and max pooling.
+
+The extracted features were then flattened and passed through a fully connected layer containing 64 neurons, followed by an output layer containing two neurons for the two classes.
+
+I also included dropout with a rate of 0.3 to help reduce overfitting. In total, the model contained 136,066 trainable parameters.
+
+I used CrossEntropyLoss as my cost function and Adam as my optimiser, with a learning rate of 0.001. Unlike my MLP, which used full-batch training, I trained this model using mini-batches of 32 images over 30 epochs.
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Initial training loss | 0.693810 |
+| Initial validation loss | 0.693934 |
+| Best epoch | 21 |
+| Selected training loss | 0.000359 |
+| Selected validation loss | 0.000948 |
+| Training loss reduction | 99.95% |
+| Validation loss reduction | 99.86% |
+| Baseline accuracy | 50.00% |
+| Test accuracy | 99.67% |
+| Precision | 100.00% |
+| Recall | 99.33% |
+| F1-score | 0.9967 |
+| ROC-AUC | 1.0000 |
+| Test loss | 0.006530 |
+
+### Convergence
+
+From looking at the loss curve, both the training and validation losses decreased significantly within the first six epochs. This showed that the model was learning to distinguish between normal and defective tread patterns.
+
+There were some fluctuations throughout training, but the overall trend was downwards. The lowest validation loss occurred at epoch 21, where it reached 0.000948.
+
+Following what I learned from my MLP model, I saved the parameters whenever the validation loss improved. This allowed me to restore the best-performing model rather than automatically using the model from the final epoch.
+
+I used a logarithmic scale for the loss curve because the losses became very small during the later stages of training.
+
+![CNN training and validation loss](Results/cnn_loss_curve.png)
+
+### Model Evaluation
+
+The model achieved a test accuracy of 99.67%, which was considerably higher than the baseline accuracy of 50%.
+
+Out of the 300 test images, the model correctly classified 299 and incorrectly classified only one.
+
+Looking at the confusion matrix, all 150 normal tyres were correctly classified. Out of the 150 defective tyres, 149 were correctly identified, while one was incorrectly classified as normal.
+
+The model achieved a precision of 100% because none of the normal tyres were incorrectly classified as defective. However, the recall was slightly lower at 99.33% because the model missed one defect.
+
+The ROC-AUC score was reported as 1.0000, showing that the model was able to separate the two classes extremely well based on its predicted probabilities.
+
+![CNN confusion matrix](Results/cnn_confusion_matrix.png)
+
+### Suitability and Limitations
+
+I believe a CNN is suitable for this task because convolutional layers can learn spatial features within images, such as edges, grooves and irregular cracks.
+
+Although the model achieved a very high accuracy, I think this is partly due to the simplicity of the synthetic dataset. The cracks are relatively distinctive compared to the regular tread patterns, making the two classes easier to separate.
+
+Another limitation is that the defective images were slightly darker on average due to the added cracks. Further testing would be needed to confirm that the model is mainly learning the shape of the defects rather than relying on differences in brightness.
+
+Real tyre images would contain more complex tread patterns, different lighting conditions, dirt, camera angles and different types of damage.
+
+To improve this model, I would use real tyre photographs, introduce more variation into the training data and test the model on images collected under different conditions.
+
+Overall, I am satisfied with how the CNN performed on the synthetic dataset. The results show that the model successfully learned and converged during training, but further development and testing would be required before it could be used for real tyre inspections.
