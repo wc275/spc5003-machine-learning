@@ -158,3 +158,96 @@ Logistic Regression is also limited by its assumption that the features have a l
 In a real MOT test, there would be many other factors to consider, such as the condition of the brakes, suspension and lights.
 
 Overall, I am satisfied that the model has successfully learned from the synthetic data and converged during training. However, I would need real vehicle data and further testing before being able to use this model for actual MOT predictions.
+
+
+## Model 3 – Multi-layer Perceptron: Vehicle Mechanical Fault Prediction
+
+### Dataset
+
+For my third model, I decided to predict whether a vehicle has a mechanical fault using a Multi-layer Perceptron. I wanted to continue with the car theme but make the relationships between the features more complex than in my previous two models.
+
+I generated a synthetic dataset containing 2,000 vehicles with five input features:
+
+- Engine temperature
+- Mileage
+- Months since the last service
+- Engine oil level
+- Engine vibration
+
+The target variable was binary, where 0 represents no mechanical fault and 1 represents a mechanical fault.
+
+The dataset contained 1,350 vehicles without faults and 650 vehicles with faults, giving an overall fault rate of 32.5%.
+
+I included nonlinear relationships and interactions between features when generating the data. For example, a high engine temperature combined with a low oil level increases the probability of a mechanical fault.
+
+### Model and Training
+
+I split the dataset into 1,400 training samples, 300 validation samples and 300 test samples. I used stratification to maintain similar fault rates across all three datasets.
+
+I standardised the features using the training data before converting them into PyTorch tensors.
+
+My neural network consisted of five input features, two hidden layers containing 16 and 8 neurons, and one output neuron. I used ReLU activation functions between the layers, giving the model the ability to learn nonlinear relationships.
+
+The model contained 241 trainable parameters. I used BCEWithLogitsLoss as my loss function and Adam as my optimiser, with a learning rate of 0.01 over 200 epochs.
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Baseline accuracy | 67.67% |
+| Test accuracy | 77.67% |
+| Precision | 70.27% |
+| Recall | 53.61% |
+| F1-score | 0.6082 |
+| ROC-AUC | 0.8154 |
+| Test loss | 0.476492 |
+| Best epoch | 54 |
+
+### Convergence
+
+Initially, my training loss was 0.717541 and my validation loss was 0.718774. Both losses decreased during the earlier stages of training, showing that the model was learning from the data.
+
+However, I noticed that the validation loss started increasing while the training loss continued decreasing. This suggested that the model was beginning to overfit the training data.
+
+To address this, I implemented model checkpointing, which saved the parameters whenever the validation loss improved.
+
+The best validation loss was achieved at epoch 54. At this point, the training loss was 0.421057 and the validation loss was 0.520894.
+
+I restored the parameters from epoch 54 rather than using the parameters from epoch 200, where the validation loss had increased to 0.565415.
+
+The selected model achieved a training loss reduction of 41.32% and a validation loss reduction of 27.53%.
+
+![Training and validation loss](Results/mlp_loss_curve.png)
+
+### Model Evaluation
+
+The model achieved a test accuracy of 77.67%, which was 10 percentage points higher than the majority-class baseline.
+
+Out of the 300 test vehicles, the model correctly classified 233 vehicles and incorrectly classified 67.
+
+The confusion matrix showed:
+
+- 181 correctly predicted vehicles without faults.
+- 52 correctly predicted vehicles with faults.
+- 22 vehicles incorrectly predicted to have faults.
+- 45 mechanical faults that the model failed to detect.
+
+![Mechanical fault confusion matrix](Results/mlp_confusion_matrix.png)
+
+Although I was satisfied with the overall accuracy, I noticed that the recall was only 53.61%. This means that the model missed a considerable number of mechanical faults, which would be a concern in a real-world situation.
+
+The ROC-AUC score of 0.8154 suggests that the model has a good ability to distinguish between vehicles with and without faults across different classification thresholds.
+
+### Suitability and Limitations
+
+I chose an MLP because the dataset contains nonlinear relationships and interactions between multiple features. The hidden layers and ReLU activation functions allow the model to learn more complex relationships.
+
+One limitation was overfitting, which I addressed by restoring the model parameters from the epoch with the lowest validation loss.
+
+Another limitation was the number of mechanical faults that the model failed to detect. In the future, I could investigate class weighting, regularisation or a lower classification threshold selected using validation data to improve recall.
+
+I would also like to compare the MLP against a simpler logistic regression model using the same dataset to see whether the additional complexity improves performance.
+
+Finally, the dataset was synthetically generated, meaning that the results do not necessarily represent real vehicle behaviour. Real vehicle diagnostic data would be required before the model could be considered for practical use.
+
+Overall, I am satisfied with the model's performance and particularly with how I was able to identify and address overfitting during training.
